@@ -23,14 +23,45 @@ class Pagina01 : AppCompatActivity(), TextToSpeech.OnInitListener {
                 val data = result.data
                 val matches = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 if (matches != null) {
-                    val spokenText = matches.firstOrNull()?.lowercase()
-                    if (spokenText == "sim" || spokenText?.contains("sim") == true) {
+                    val spokenText = matches.firstOrNull()?.lowercase() ?: ""
+                    Log.d("SPEECH", "Texto falado: $spokenText")
+                    
+                    if (spokenText.contains("navegação") || spokenText.contains("navegacao") || 
+                        spokenText.contains("modo") || spokenText.contains("ambos")) {
+                        
                         // Seleciona o radio button de Navegação Inteligente
                         findViewById<RadioButton>(R.id.rbNavegacao).isChecked = true
                         findViewById<Button>(R.id.btnOpcao).isEnabled = true
-                        // Direciona para a página 02
-                        val intent = Intent(this, Pagina02::class.java)
-                        startActivity(intent)
+                        
+                        // Falar feedback por voz e direcionar após a fala terminar
+                        tts.speak(
+                            "Navegação inteligente ativada.",
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "ir_pagina02"
+                        )
+                    } else if (spokenText.contains("alerta") || spokenText.contains("somente") || 
+                               spokenText.contains("risco")) {
+                        
+                        // Seleciona o radio button de Alertas de Risco
+                        findViewById<RadioButton>(R.id.rbAlertas).isChecked = true
+                        findViewById<Button>(R.id.btnOpcao).isEnabled = true
+                        
+                        // Falar feedback por voz
+                        tts.speak(
+                            "Alertas de risco ativos.",
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "alertas_ativos"
+                        )
+                    } else {
+                        // Não entendeu a opção falada
+                        tts.speak(
+                            "Não entendi. Por favor, diga navegação ou somente alertas.",
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            null
+                        )
                     }
                 }
             }
@@ -47,11 +78,9 @@ class Pagina01 : AppCompatActivity(), TextToSpeech.OnInitListener {
         val rbAlertas = findViewById<RadioButton>(R.id.rbAlertas)
         val radioGroup = findViewById<RadioGroup>(R.id.radioGroup)
 
-        // Habilita/Desabilita o botão btnOpcao de acordo com a regra
+        // Controla habilitação do botão baseado na seleção
         radioGroup.setOnCheckedChangeListener { _, checkedId ->
-            if (checkedId == R.id.rbNavegacao) {
-                btnOpcao.isEnabled = true
-            } else if (checkedId == R.id.rbAlertas) {
+            if (checkedId == R.id.rbNavegacao || checkedId == R.id.rbAlertas) {
                 btnOpcao.isEnabled = true
             }
         }
@@ -59,17 +88,14 @@ class Pagina01 : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnOpcao.setOnClickListener {
             val selectedId = radioGroup.checkedRadioButtonId
             if (selectedId == -1) {
-                // Fala pelo celular e aguarda o "sim" do usuário
-                tts.speak(
-                    "Você precisa escolher habilitar a navegação inteligente. Deseja habilitar agora?",
-                    TextToSpeech.QUEUE_FLUSH,
-                    null,
-                    "pedir_habilitacao"
-                )
+                // Habilita o áudio para o usuário falar
+                iniciarReconhecimentoVoz()
             } else if (selectedId == R.id.rbNavegacao) {
+                // Se já estiver selecionado Navegação, vai para a página 2
                 val intent = Intent(this, Pagina02::class.java)
                 startActivity(intent)
             } else if (selectedId == R.id.rbAlertas) {
+                // Se já estiver selecionado Alertas, apenas confirma por voz
                 tts.speak(
                     "Alertas de risco ativos.",
                     TextToSpeech.QUEUE_FLUSH,
@@ -84,19 +110,29 @@ class Pagina01 : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (status == TextToSpeech.SUCCESS) {
             tts.language = Locale("pt", "BR")
 
+            // Configura o listener de falas finalizadas
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
 
                 override fun onDone(utteranceId: String?) {
-                    if (utteranceId == "pedir_habilitacao") {
+                    if (utteranceId == "ir_pagina02") {
                         runOnUiThread {
-                            iniciarReconhecimentoVoz()
+                            val intent = Intent(this@Pagina01, Pagina02::class.java)
+                            startActivity(intent)
                         }
                     }
                 }
 
                 override fun onError(utteranceId: String?) {}
             })
+
+            // Fala de recepção ao chegar na página 1
+            tts.speak(
+                "Você deseja ativar a navegação e alertas ou somente alertas.",
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "fala_inicial"
+            )
         }
     }
 
@@ -104,12 +140,12 @@ class Pagina01 : AppCompatActivity(), TextToSpeech.OnInitListener {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Diga 'sim' para habilitar")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Diga 'navegação' ou 'somente alertas'")
         }
         try {
             speechRecognizerLauncher.launch(intent)
         } catch (e: Exception) {
-            Log.e("SPEECH", "Reconhecimento de voz não disponível: ${e.message}")
+            Log.e("SPEECH", "Reconhecimento de voz não suportado neste aparelho: ${e.message}")
         }
     }
 
