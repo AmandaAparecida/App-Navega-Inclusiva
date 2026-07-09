@@ -21,39 +21,40 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <Button
-        android:id="@+id/btnNavegacao"
+    <RadioGroup
+        android:id="@+id/radioGroup"
         android:layout_width="0dp"
-        android:layout_height="70dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="50dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        android:text="👣 Navegação Inteligente"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="#000000"
-        android:backgroundTint="#8FB89A"
-        android:contentDescription="Navegação Inteligente"
         app:layout_constraintTop_toBottomOf="@id/imgLogo"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <Button
-        android:id="@+id/btnAlertas"
-        android:layout_width="0dp"
-        android:layout_height="70dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:text="✋ Alertas de Risco"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="#000000"
-        android:backgroundTint="#8FB89A"
-        android:contentDescription="Alertas de Risco"
-        app:layout_constraintTop_toBottomOf="@id/btnNavegacao"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        <RadioButton
+            android:id="@+id/rbNavegacao"
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:text="👣 Navegação Inteligente"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:buttonTint="#1E4D3D"
+            android:contentDescription="Navegação Inteligente" />
+
+        <RadioButton
+            android:id="@+id/rbAlertas"
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:layout_marginTop="20dp"
+            android:text="✋ Alertas de Risco"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:buttonTint="#1E4D3D"
+            android:contentDescription="Alertas de Risco" />
+    </RadioGroup>
 
     <Button
         android:id="@+id/btnOpcao"

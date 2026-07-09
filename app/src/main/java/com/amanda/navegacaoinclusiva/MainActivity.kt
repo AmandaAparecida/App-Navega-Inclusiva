@@ -23,6 +23,10 @@ class MainActivity :
     TextToSpeech.OnInitListener,
     BeaconListener {
 
+    companion object {
+        var podeNotificarBeacons = false
+    }
+
     private lateinit var tts: TextToSpeech
     private lateinit var beaconScanner: BeaconScanner
 
@@ -170,6 +174,7 @@ class MainActivity :
         btnIniciar.setOnClickListener {
 
             tts.stop()
+            podeNotificarBeacons = true
 
             val intent = Intent(
                 this,
@@ -201,6 +206,7 @@ class MainActivity :
         mac: String,
         rssi: Int
     ) {
+        if (!podeNotificarBeacons) return
 
         Log.d(
             "BEACON",
@@ -246,6 +252,11 @@ class MainActivity :
 
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        podeNotificarBeacons = false
     }
 
     override fun onDestroy() {
