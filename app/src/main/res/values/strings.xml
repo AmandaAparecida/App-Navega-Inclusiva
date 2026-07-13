@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">navegacaoInclusiva</string>
+    <string name="logo_content_description">Logo Navegação Inclusiva</string>
+    <string name="mapa_content_description">Mapa com pontos de destino do campus</string>
+    <string name="destino_selecionado">Destino: %1$s</string>
+    <string name="destino_desconhecido">Não informado</string>
+    <string name="marcador_snippet">Ponto de exemplo: %1$s</string>
+    <string name="navegando_para">Navegando para %1$s</string>
 </resources>

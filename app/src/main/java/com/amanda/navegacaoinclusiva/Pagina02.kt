@@ -77,7 +77,9 @@ class Pagina02 : AppCompatActivity() {
             "destino"
         )
 
-
+        val intent = Intent(this, Pagina03::class.java)
+        intent.putExtra(Pagina03.EXTRA_DESTINO, destino)
+        startActivity(intent)
     }
 
     override fun onDestroy() {
